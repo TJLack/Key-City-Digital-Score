@@ -1,65 +1,113 @@
-import Image from "next/image";
+'use client'
+
+import { useState, useCallback, useRef } from 'react'
+import LandingSection from '@/components/landing/LandingSection'
+import MultiStepForm from '@/components/form/MultiStepForm'
+import AnalysisLoader from '@/components/analysis/AnalysisLoader'
+import GatedPreview from '@/components/shared/GatedPreview'
+import ResultsDashboard from '@/components/results/ResultsDashboard'
+import { generateScorecard } from '@/lib/scoring/engine'
+import { applyRealScanData } from '@/lib/scoring/scan-merger'
+import { submitLead } from '@/lib/leads'
+import type { AppStep, BusinessInfo, BusinessGoals, ScorecardData } from '@/types'
+import type { ScanResult } from '@/app/api/scan/route'
 
 export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+  const [step, setStep] = useState<AppStep>('landing')
+  const [businessInfo, setBusinessInfo] = useState<BusinessInfo | null>(null)
+  const [scorecard, setScorecard] = useState<ScorecardData | null>(null)
+  // Hold scan results until the loader animation completes
+  const pendingScanRef = useRef<ScanResult | null>(null)
+  const pendingScorecardRef = useRef<ScorecardData | null>(null)
+
+  const goto = (s: AppStep) => {
+    setStep(s)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleStart = useCallback(() => goto('business-info'), [])
+
+  const handleSubmitBusinessInfo = useCallback((data: BusinessInfo) => {
+    setBusinessInfo(data)
+    goto('goals')
+  }, [])
+
+  const handleSubmitGoals = useCallback(async (goals: BusinessGoals) => {
+    if (!businessInfo) return
+    goto('analyzing')
+
+    // Generate base scorecard from form inputs immediately
+    const base = generateScorecard(businessInfo, goals)
+    pendingScorecardRef.current = base
+
+    // Kick off real scan in parallel (non-blocking — animation waits anyway)
+    try {
+      const res = await fetch('/api/scan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          websiteUrl: businessInfo.websiteUrl,
+          googleBusinessUrl: businessInfo.googleBusinessUrl,
+        }),
+      })
+      if (res.ok) {
+        const scanData: ScanResult = await res.json()
+        pendingScanRef.current = scanData
+        // Merge real data into scorecard
+        pendingScorecardRef.current = applyRealScanData(base, scanData)
+      }
+    } catch {
+      // Scan failed — use base scorecard as-is
+    }
+  }, [businessInfo])
+
+  const handleAnalysisComplete = useCallback(() => {
+    const final = pendingScorecardRef.current
+    if (final) {
+      setScorecard(final)
+      // Submit lead (non-blocking)
+      submitLead(final).catch(() => {})
+    }
+    goto('preview')
+  }, [])
+
+  const handleUnlock = useCallback(() => goto('results'), [])
+
+  const handleBack = useCallback(() => {
+    if (step === 'goals') goto('business-info')
+    else if (step === 'business-info') goto('landing')
+  }, [step])
+
+  if (step === 'landing') return <LandingSection onStart={handleStart} />
+
+  if (step === 'business-info' || step === 'goals') {
+    return (
+      <MultiStepForm
+        currentStep={step}
+        businessInfo={businessInfo}
+        onSubmitBusinessInfo={handleSubmitBusinessInfo}
+        onSubmitGoals={handleSubmitGoals}
+        onBack={handleBack}
+      />
+    )
+  }
+
+  if (step === 'analyzing') {
+    return (
+      <AnalysisLoader
+        onComplete={handleAnalysisComplete}
+        businessName={businessInfo?.businessName}
+      />
+    )
+  }
+
+  if (step === 'preview' && scorecard) {
+    return <GatedPreview scorecard={scorecard} onUnlock={handleUnlock} />
+  }
+
+  if (step === 'results' && scorecard) {
+    return <ResultsDashboard scorecard={scorecard} />
+  }
+
+  return <LandingSection onStart={handleStart} />
 }

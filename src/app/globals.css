@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0a0a0f;
-  --foreground: #f8fafc;
-  --card: #111118;
-  --border: #1e1e2e;
-  --primary: #6366f1;
-  --secondary: #8b5cf6;
+  --background: #080b12;
+  --foreground: #f0f4ff;
+  --card: #0e1422;
+  --border: #182035;
+  --primary: #1a6cf6;
+  --secondary: #1450c8;
   --success: #10b981;
   --warning: #f59e0b;
   --danger: #ef4444;
-  --muted: #94a3b8;
+  --muted: #8899bb;
   --radius: 0.75rem;
 }
 
@@ -32,8 +32,8 @@ html {
 }
 
 body {
-  background-color: #0a0a0f;
-  color: #f8fafc;
+  background-color: #080b12;
+  color: #f0f4ff;
   font-family: var(--font-geist-sans), "Inter", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -46,25 +46,33 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #0a0a0f;
+  background: #080b12;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e1e2e;
+  background: #182035;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #6366f1;
+  background: #1a6cf6;
 }
 
-/* Glow effects */
+/* Glow effects — blue & gold */
 .glow {
-  box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+  box-shadow: 0 0 20px rgba(26, 108, 246, 0.35);
 }
 
 .glow-lg {
-  box-shadow: 0 0 40px rgba(99, 102, 241, 0.4);
+  box-shadow: 0 0 40px rgba(26, 108, 246, 0.45);
+}
+
+.glow-gold {
+  box-shadow: 0 0 20px rgba(232, 160, 32, 0.35);
+}
+
+.glow-gold-lg {
+  box-shadow: 0 0 40px rgba(232, 160, 32, 0.45);
 }
 
 .glow-success {
@@ -79,9 +87,9 @@ body {
   box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
 }
 
-/* Gradient text */
+/* Gradient text — blue to gold */
 .gradient-text {
-  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a78bfa 100%);
+  background: linear-gradient(135deg, #1a6cf6 0%, #e8a020 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -89,8 +97,8 @@ body {
 
 /* Premium card style */
 .premium-card {
-  background: #111118;
-  border: 1px solid #1e1e2e;
+  background: #0e1422;
+  border: 1px solid #182035;
   border-radius: 0.75rem;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
   transition: box-shadow 0.2s ease, transform 0.2s ease;
@@ -124,8 +132,8 @@ body {
 }
 
 @keyframes glowPulse {
-  0%, 100% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.3); }
-  50% { box-shadow: 0 0 40px rgba(99, 102, 241, 0.6); }
+  0%, 100% { box-shadow: 0 0 20px rgba(26, 108, 246, 0.35); }
+  50% { box-shadow: 0 0 40px rgba(26, 108, 246, 0.6); }
 }
 
 @keyframes shimmer {
@@ -134,7 +142,7 @@ body {
 }
 
 .animate-shimmer {
-  background: linear-gradient(90deg, #1e1e2e 25%, #2a2a3e 50%, #1e1e2e 75%);
+  background: linear-gradient(90deg, #182035 25%, #2a2a3e 50%, #182035 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
 }
@@ -156,7 +164,7 @@ body {
   left: 0;
   right: 0;
   z-index: 50;
-  background: linear-gradient(to top, #0a0a0f, rgba(10, 10, 15, 0.95));
+  background: linear-gradient(to top, #080b12, rgba(10, 10, 15, 0.95));
   backdrop-filter: blur(10px);
-  border-top: 1px solid #1e1e2e;
+  border-top: 1px solid #182035;
 }

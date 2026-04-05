@@ -46,6 +46,8 @@ export interface ScorecardData {
   missedRevenue: MissedRevenueData
   growthPlan: GrowthPlanItem[]
   recommendedPath: 'basics' | 'growth' | 'domination'
+  fastestWin: string
+  projectedGrowth: ProjectedGrowth
 }
 
 export interface CategoryScore {
@@ -96,6 +98,15 @@ export interface GrowthPlanItem {
   items: string[]
   timeframe: string
   impact: 'high' | 'medium' | 'low'
+}
+
+export interface ProjectedGrowth {
+  issuesFixed: string[]
+  projectedNewLeadsPerMonth: number
+  projectedRevenueMin: number
+  projectedRevenueMax: number
+  timeframe: string
+  note: string
 }
 
 export type AppStep = 'landing' | 'business-info' | 'goals' | 'analyzing' | 'preview' | 'results'

@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  darkMode: ["class"],
+  darkMode: "class",
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -10,59 +10,64 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "#0a0a0f",
-        card: "#111118",
-        border: "#1e1e2e",
+        // Blues, Blacks & Golds — Key City Digital brand palette
+        background: "#080b12",
+        card: "#0e1422",
+        border: "#182035",
         primary: {
-          DEFAULT: "#6366f1",
-          foreground: "#f8fafc",
+          DEFAULT: "#1a6cf6",     // bright blue
+          hover: "#1450c8",       // deeper blue
+          foreground: "#f0f4ff",
         },
-        secondary: {
-          DEFAULT: "#8b5cf6",
-          foreground: "#f8fafc",
+        gold: {
+          DEFAULT: "#e8a020",     // gold primary
+          light: "#f5c442",       // lighter gold
+          dark: "#c47d10",        // deeper gold
+          foreground: "#080b12",
         },
         success: "#10b981",
         warning: "#f59e0b",
         danger: "#ef4444",
         text: {
-          primary: "#f8fafc",
-          muted: "#94a3b8",
+          primary: "#f0f4ff",
+          muted: "#8899bb",
         },
-        foreground: "#f8fafc",
+        foreground: "#f0f4ff",
         muted: {
-          DEFAULT: "#1e1e2e",
-          foreground: "#94a3b8",
+          DEFAULT: "#182035",
+          foreground: "#8899bb",
         },
         accent: {
-          DEFAULT: "#6366f1",
-          foreground: "#f8fafc",
+          DEFAULT: "#e8a020",     // gold accent
+          foreground: "#080b12",
         },
         destructive: {
           DEFAULT: "#ef4444",
-          foreground: "#f8fafc",
+          foreground: "#f0f4ff",
         },
-        input: "#1e1e2e",
-        ring: "#6366f1",
+        input: "#182035",
+        ring: "#1a6cf6",
       },
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
-        "gradient-conic":
-          "conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))",
-        "hero-gradient":
-          "linear-gradient(135deg, #0a0a0f 0%, #111118 50%, #0a0a0f 100%)",
-        "card-gradient":
-          "linear-gradient(135deg, #111118 0%, #16161f 100%)",
-        "accent-gradient":
-          "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)",
+        "hero-gradient": "linear-gradient(135deg, #080b12 0%, #0d1528 50%, #080b12 100%)",
+        "card-gradient": "linear-gradient(135deg, #0e1422 0%, #121a30 100%)",
+        "accent-gradient": "linear-gradient(135deg, #1a6cf6 0%, #1450c8 100%)",
+        "gold-gradient": "linear-gradient(135deg, #e8a020 0%, #f5c442 100%)",
       },
       boxShadow: {
-        glow: "0 0 20px rgba(99, 102, 241, 0.3)",
-        "glow-lg": "0 0 40px rgba(99, 102, 241, 0.4)",
+        // Blue glows
+        glow: "0 0 20px rgba(26, 108, 246, 0.35)",
+        "glow-lg": "0 0 40px rgba(26, 108, 246, 0.45)",
+        // Gold glows
+        "glow-gold": "0 0 20px rgba(232, 160, 32, 0.35)",
+        "glow-gold-lg": "0 0 40px rgba(232, 160, 32, 0.45)",
+        // Status glows
         "glow-success": "0 0 20px rgba(16, 185, 129, 0.3)",
         "glow-warning": "0 0 20px rgba(245, 158, 11, 0.3)",
         "glow-danger": "0 0 20px rgba(239, 68, 68, 0.3)",
-        card: "0 4px 24px rgba(0, 0, 0, 0.4)",
-        "card-hover": "0 8px 32px rgba(0, 0, 0, 0.6)",
+        card: "0 4px 24px rgba(0, 0, 0, 0.5)",
+        "card-hover": "0 8px 32px rgba(0, 0, 0, 0.7)",
       },
       animation: {
         "fade-in": "fadeIn 0.5s ease-in-out",
@@ -70,6 +75,7 @@ const config: Config = {
         "slide-in": "slideIn 0.4s ease-out",
         pulse: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
         "glow-pulse": "glowPulse 2s ease-in-out infinite",
+        "glow-pulse-gold": "glowPulseGold 2s ease-in-out infinite",
         "spin-slow": "spin 3s linear infinite",
       },
       keyframes: {
@@ -86,8 +92,12 @@ const config: Config = {
           "100%": { opacity: "1", transform: "translateX(0)" },
         },
         glowPulse: {
-          "0%, 100%": { boxShadow: "0 0 20px rgba(99, 102, 241, 0.3)" },
-          "50%": { boxShadow: "0 0 40px rgba(99, 102, 241, 0.6)" },
+          "0%, 100%": { boxShadow: "0 0 20px rgba(26, 108, 246, 0.35)" },
+          "50%": { boxShadow: "0 0 40px rgba(26, 108, 246, 0.6)" },
+        },
+        glowPulseGold: {
+          "0%, 100%": { boxShadow: "0 0 20px rgba(232, 160, 32, 0.35)" },
+          "50%": { boxShadow: "0 0 40px rgba(232, 160, 32, 0.6)" },
         },
       },
       fontFamily: {
